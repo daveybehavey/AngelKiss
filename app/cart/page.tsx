@@ -1,10 +1,11 @@
 "use client";
 
 import { useCart } from "@/components/storefront/cart-provider";
-import { lineTotalCents } from "@/lib/storefront/cart";
+import { lineTotalCents, parseCartQuantityInput } from "@/lib/storefront/cart";
 import { formatShopperProductTitle } from "@/lib/storefront/product-display";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 function formatMoney(cents: number, currency: string): string {
   return `${(cents / 100).toFixed(2)} ${currency}`;
@@ -43,6 +44,7 @@ function getCustomizationUploadFilename(customization: Record<string, unknown> |
 
 export default function CartPage() {
   const { items, itemCount, subtotalCents, currency, setItemQuantity, removeItem, clearCart } = useCart();
+  const [quantityDrafts, setQuantityDrafts] = useState<Record<string, string>>({});
 
   return (
     <main className="page-main cart-page">
@@ -139,13 +141,27 @@ export default function CartPage() {
                         type="number"
                         min={1}
                         step={1}
-                        value={String(item.quantity)}
+                        value={quantityDrafts[item.cart_item_id] ?? String(item.quantity)}
                         onChange={(event) => {
-                          const next = Number(event.target.value);
-                          if (!Number.isFinite(next)) {
-                            return;
+                          const raw = event.target.value;
+                          setQuantityDrafts((current) => ({
+                            ...current,
+                            [item.cart_item_id]: raw
+                          }));
+                          const parsed = parseCartQuantityInput(raw);
+                          if (parsed !== null) {
+                            setItemQuantity(item.cart_item_id, parsed);
                           }
-                          setItemQuantity(item.cart_item_id, next);
+                        }}
+                        onBlur={() => {
+                          setQuantityDrafts((current) => {
+                            if (!(item.cart_item_id in current)) {
+                              return current;
+                            }
+                            const next = { ...current };
+                            delete next[item.cart_item_id];
+                            return next;
+                          });
                         }}
                         inputMode="numeric"
                       />

@@ -51,6 +51,23 @@ export function clampCartQuantity(quantity: number): number {
   return rounded;
 }
 
+/**
+ * Parses a cart quantity text/number input while the shopper edits it.
+ * Returns `null` for empty, non-integer, or zero inputs so clearing the field
+ * before typing a new quantity does not silently delete the cart item.
+ */
+export function parseCartQuantityInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed || !/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < MIN_CART_QUANTITY) {
+    return null;
+  }
+  return clampCartQuantity(parsed);
+}
+
 export function lineTotalCents(item: Pick<CartItem, "unit_price_cents" | "quantity">): number {
   return item.unit_price_cents * item.quantity;
 }
