@@ -557,7 +557,7 @@ export default function CheckoutPage() {
                         onChange={(event) => setPromoCode(event.target.value)}
                         onBlur={() => setPromoCode((current) => normalizePromoCodeInput(current))}
                         disabled={busy}
-                        placeholder="e.g. ANGELTEST"
+                        placeholder="Enter promo code"
                       />
                     </label>
                   </fieldset>

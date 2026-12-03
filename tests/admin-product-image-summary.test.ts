@@ -21,12 +21,12 @@ describe("admin product image summary alignment", () => {
     assert.equal(local?.url, "/marketing/products/product-01.jpg");
   });
 
-  it("matches storefront local fallback for custom photo mug slug", () => {
+  it("does not fall back to unrelated crochet booth photo for custom photo mug", () => {
     const local = getLocalCatalogImageForProduct({
       slug: "custom-photo-mug",
-      name: "Mug",
+      name: "Custom Photo Mug (11 oz)",
       category: "custom_sublimation"
     });
-    assert.equal(local?.url, "/marketing/home-gallery/stand-05.webp");
+    assert.equal(local, null);
   });
 });
