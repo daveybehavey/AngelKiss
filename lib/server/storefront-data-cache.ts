@@ -7,6 +7,10 @@ import {
   type PublishedShopOverview,
   type SublimationMode
 } from "@/lib/storefront/products";
+import {
+  listActiveStudioPrintGroups,
+  type PublicStudioPrintGroup
+} from "@/lib/storefront/studio-print-groups";
 import { listActiveStudioPrints } from "@/lib/storefront/studio-prints";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { unstable_cache } from "next/cache";
@@ -124,6 +128,21 @@ export function loadCachedActiveStudioPrints() {
       }
     },
     ["storefront-studio-prints-v4"],
+    { revalidate: STOREFRONT_DATA_REVALIDATE_SEC }
+  )();
+}
+
+/** Gallery theme chips — same empty fallback as prints when admin env is absent (e.g. CI). */
+export function loadCachedActiveStudioPrintGroups() {
+  return unstable_cache(
+    async (): Promise<PublicStudioPrintGroup[]> => {
+      try {
+        return await listActiveStudioPrintGroups(getSupabaseAdminClient());
+      } catch {
+        return [];
+      }
+    },
+    ["storefront-studio-print-groups-v1"],
     { revalidate: STOREFRONT_DATA_REVALIDATE_SEC }
   )();
 }
