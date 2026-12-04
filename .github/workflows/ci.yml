@@ -29,5 +29,11 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      # Build-time only: admin client pages call getSupabaseBrowserClient() at module
+      # scope during prerender. CI has no Supabase secrets; these PUBLIC placeholders
+      # let `next build` finish without changing production (Cloudflare still injects real values).
       - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ci-placeholder-anon-key
         run: npm run build
