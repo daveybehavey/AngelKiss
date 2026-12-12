@@ -11,7 +11,11 @@ export function getSiteOrigin(): string {
     return CANONICAL_SITE_URL;
   }
   try {
-    return new URL(raw).origin;
+    const url = new URL(raw);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.origin;
+    }
+    return CANONICAL_SITE_URL;
   } catch {
     return CANONICAL_SITE_URL;
   }

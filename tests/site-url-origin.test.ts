@@ -30,3 +30,19 @@ test("getSiteOrigin uses NEXT_PUBLIC_SITE_URL when valid", () => {
     }
   }
 });
+
+test("getSiteOrigin falls back for malformed and non-web site URLs", () => {
+  const previous = process.env.NEXT_PUBLIC_SITE_URL;
+  try {
+    for (const value of ["not a URL", "data:text/plain,example", "ftp://example.test"]) {
+      process.env.NEXT_PUBLIC_SITE_URL = value;
+      assert.equal(getSiteOrigin(), CANONICAL_SITE_URL, value);
+    }
+  } finally {
+    if (previous === undefined) {
+      delete process.env.NEXT_PUBLIC_SITE_URL;
+    } else {
+      process.env.NEXT_PUBLIC_SITE_URL = previous;
+    }
+  }
+});
