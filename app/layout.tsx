@@ -4,6 +4,7 @@ import { Allura, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google"
 import Link from "next/link";
 import { CloudflareWebAnalytics } from "@/components/analytics/cloudflare-web-analytics";
 import { normalizeStorefrontImageCdnBaseUrl } from "@/lib/storefront/image-cdn-env";
+import { getSiteOrigin } from "@/lib/site-url";
 import { SiteBrandLink } from "@/components/storefront/site-brand-link";
 import { HeaderNav } from "@/components/storefront/header-nav";
 import { CartProvider } from "@/components/storefront/cart-provider";
@@ -31,16 +32,7 @@ const fontLogo = Allura({
   display: "swap"
 });
 
-const fallbackSiteUrl = "http://127.0.0.1:3010";
-const configuredSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || fallbackSiteUrl;
-const metadataBase = (() => {
-  try {
-    return new URL(configuredSiteUrl);
-  } catch {
-    return new URL(fallbackSiteUrl);
-  }
-})();
+const metadataBase = new URL(getSiteOrigin());
 
 const siteDescription =
   "Handmade crochet gifts and custom prints from Vancouver Island—your photo or our in-house designs on mugs, tumblers, bags, and more.";
