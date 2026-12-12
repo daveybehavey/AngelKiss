@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Allura, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { CloudflareWebAnalytics } from "@/components/analytics/cloudflare-web-analytics";
 import { normalizeStorefrontImageCdnBaseUrl } from "@/lib/storefront/image-cdn-env";
@@ -8,28 +7,10 @@ import { SiteBrandLink } from "@/components/storefront/site-brand-link";
 import { HeaderNav } from "@/components/storefront/header-nav";
 import { CartProvider } from "@/components/storefront/cart-provider";
 import { NewsletterSignup } from "@/components/storefront/newsletter-signup";
+import "@fontsource/allura/400.css";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
-
-const fontBody = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-body-next",
-  display: "swap",
-  weight: ["400", "500", "600", "700"]
-});
-
-const fontDisplay = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-display-next",
-  display: "swap",
-  weight: ["500", "600", "700"]
-});
-
-const fontLogo = Allura({
-  subsets: ["latin"],
-  variable: "--font-logo-next",
-  weight: "400",
-  display: "swap"
-});
 
 const fallbackSiteUrl = "http://127.0.0.1:3010";
 const configuredSiteUrl =
@@ -108,10 +89,7 @@ const storeJsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${fontBody.variable} ${fontDisplay.variable} ${fontLogo.variable}`}
-    >
+    <html lang="en">
       <head>
         {imageCdnOrigin ? (
           <link rel="preconnect" href={imageCdnOrigin} crossOrigin="anonymous" />

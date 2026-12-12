@@ -1,9 +1,8 @@
 :root {
   /* Velvet boutique — deeper saturation, clearer contrast (less “washed pastel”) */
-  /* Primary faces come from `next/font` on `<html>` (see app/layout.tsx). */
-  --font-display: var(--font-display-next), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-logo: var(--font-logo-next), "Brush Script MT", "Apple Chancery", cursive;
-  --font-body: var(--font-body-next), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-logo: "Allura", "Brush Script MT", "Apple Chancery", cursive;
+  --font-body: "Plus Jakarta Sans Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --bg: #6f6288;
   --bg-soft: #e4dcf4;
   --text: #120d1c;
