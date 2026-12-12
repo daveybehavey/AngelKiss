@@ -1,4 +1,4 @@
-import { CANONICAL_SITE_URL } from "@/lib/site-domains";
+import { CANONICAL_SITE_URL, isStorefrontDomain } from "@/lib/site-domains";
 
 /**
  * Public site origin for sitemap/robots/structured data.
@@ -13,7 +13,7 @@ export function getSiteOrigin(): string {
   try {
     const url = new URL(raw);
     if (url.protocol === "https:" || url.protocol === "http:") {
-      return url.origin;
+      return isStorefrontDomain(url.hostname) ? CANONICAL_SITE_URL : url.origin;
     }
     return CANONICAL_SITE_URL;
   } catch {

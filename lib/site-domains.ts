@@ -16,6 +16,10 @@ export const WORKER_CUSTOM_DOMAIN_HOSTS = [
   "www.angelkisscreations.com"
 ] as const;
 
+export function isStorefrontDomain(hostname: string): boolean {
+  return WORKER_CUSTOM_DOMAIN_HOSTS.some(host => host === hostname.toLowerCase());
+}
+
 /** Alternate / legacy hosts that 301 to the canonical .ca site. */
 export const LEGACY_REDIRECT_HOSTS = [
   "anglkisscreations.com",
