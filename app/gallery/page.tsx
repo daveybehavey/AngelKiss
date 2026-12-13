@@ -1,7 +1,8 @@
 import { GalleryPrintsSkeleton } from "@/components/storefront/gallery-prints-skeleton";
-import { loadCachedActiveStudioPrints } from "@/lib/server/storefront-data-cache";
-import { listActiveStudioPrintGroups } from "@/lib/storefront/studio-print-groups";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import {
+  loadCachedActiveStudioPrintGroups,
+  loadCachedActiveStudioPrints
+} from "@/lib/server/storefront-data-cache";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
 export default async function GalleryPage() {
   const [prints, groups] = await Promise.all([
     loadCachedActiveStudioPrints(),
-    listActiveStudioPrintGroups(getSupabaseAdminClient())
+    loadCachedActiveStudioPrintGroups()
   ]);
 
   return (
