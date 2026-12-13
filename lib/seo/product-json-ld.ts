@@ -61,3 +61,8 @@ export function buildProductJsonLd(input: ProductJsonLdInput): Record<string, un
 
   return product;
 }
+
+/** Keep catalog strings inside the JSON-LD text while preserving their decoded values. */
+export function serializeProductJsonLd(product: ReturnType<typeof buildProductJsonLd>): string {
+  return JSON.stringify(product).replace(/</g, "\\u003c");
+}

@@ -1,7 +1,7 @@
 import { ProductPurchaseSection } from "@/components/storefront/product-purchase-section";
 import { formatShopperProductTitle } from "@/lib/storefront/product-display";
 import { getPublicProductBySlugCached } from "@/lib/storefront/get-public-product-cached";
-import { buildProductJsonLd } from "@/lib/seo/product-json-ld";
+import { buildProductJsonLd, serializeProductJsonLd } from "@/lib/seo/product-json-ld";
 import { getSiteOrigin } from "@/lib/site-url";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -164,7 +164,7 @@ export default async function ProductPage({
     <main className="page-main product-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeProductJsonLd(productJsonLd) }}
       />
       <p className="product-back-row">
         <Link href="/shop" className="product-back-link">

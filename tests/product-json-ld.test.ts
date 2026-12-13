@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildProductJsonLd } from "../lib/seo/product-json-ld";
+import { buildProductJsonLd, serializeProductJsonLd } from "../lib/seo/product-json-ld";
 
 test("product JSON-LD uses provided catalog fields and Product schema shape", () => {
   const jsonLd = buildProductJsonLd({
@@ -43,4 +43,20 @@ test("product JSON-LD omits image when catalog has none", () => {
   });
 
   assert.equal(Object.prototype.hasOwnProperty.call(jsonLd, "image"), false);
+});
+
+test("serialized product and breadcrumb text round-trip without raw angle openers", () => {
+  const product = buildProductJsonLd({
+    name: "A < B & C < D",
+    description: 'Notes <small> & "quotes" < 10 cm · café',
+    urlPath: "/shop/example",
+    siteOrigin: "https://example.test",
+    imageUrl: "https://example.test/a<b",
+    currency: "CAD",
+    priceCents: 2499,
+    availability: "https://schema.org/InStock"
+  });
+  const text = serializeProductJsonLd(product);
+  assert.equal(text.includes("<"), false);
+  assert.deepEqual(JSON.parse(text), product);
 });
