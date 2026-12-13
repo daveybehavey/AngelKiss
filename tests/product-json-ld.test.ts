@@ -60,3 +60,23 @@ test("serialized product and breadcrumb text round-trip without raw angle opener
   assert.equal(text.includes("<"), false);
   assert.deepEqual(JSON.parse(text), product);
 });
+
+test("the offer follows the initial selection, including an inherited price", () => {
+  const variant = (id: string, price_cents: number | null) => ({
+    id, product_id: "item", label: id, slug: id, sort_order: 0,
+    is_available: true, created_at: "", updated_at: "", price_cents
+  });
+  const base = {
+    name: "Sample", description: "Sample product", urlPath: "/shop/example",
+    siteOrigin: "https://example.test", imageUrl: null, currency: "CAD",
+    priceCents: 2499, availability: "https://schema.org/InStock" as const
+  };
+  const price = (variants: ReturnType<typeof variant>[]) =>
+    (buildProductJsonLd({ ...base, variants }).offers as { price: string }).price;
+  const first = variant("first", 3199);
+  const second = variant("second", 1899);
+  assert.equal(price([first, second]), "31.99");
+  assert.equal(price([second, first]), "18.99");
+  assert.equal(price([variant("default", null), first]), "24.99");
+  assert.equal(price([]), "24.99");
+});

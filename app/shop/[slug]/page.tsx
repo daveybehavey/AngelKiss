@@ -157,6 +157,7 @@ export default async function ProductPage({
     imageUrl: product.primary_image_url,
     currency: product.currency,
     priceCents: product.base_price_cents,
+    variants: product.variants,
     availability
   });
 
