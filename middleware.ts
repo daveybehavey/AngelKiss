@@ -1,61 +1,39 @@
-import { LEGACY_REDIRECT_HOSTS } from "@/lib/site-domains";
+import { CANONICAL_HOST, CANONICAL_SITE_URL, isStorefrontDomain } from "@/lib/site-domains";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-function canonicalSiteUrl(): URL | null {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return null;
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
-}
-
-/** Previous primary hostnames (comma-separated in `LEGACY_SITE_HOSTS` to override). */
-function legacyHosts(): string[] {
-  const raw = process.env.LEGACY_SITE_HOSTS?.trim();
-  if (raw) {
-    return raw
-      .split(",")
-      .map((h) => h.trim().toLowerCase())
-      .filter(Boolean);
-  }
-  return [...LEGACY_REDIRECT_HOSTS];
-}
-
-function shouldRedirectToCanonical(host: string, canonical: URL): boolean {
-  const ch = canonical.hostname.toLowerCase();
-  const h = host.toLowerCase();
-  if (h === ch) return false;
-
-  if (legacyHosts().includes(h)) return true;
-
-  if (!ch.startsWith("www.") && h === `www.${ch}`) return true;
-
-  if (ch.startsWith("www.")) {
-    const apex = ch.slice(4);
-    if (h === apex) return true;
-  }
-
-  return false;
-}
+const publicPages = new Set(["/", "/shop", "/gallery", "/about", "/privacy", "/returns", "/shipping", "/sitemap.xml", "/robots.txt"]);
+const callbackParameters = new Set([
+  "code", "token", "token_hash", "access_token", "refresh_token", "id_token",
+  "state", "error", "error_description", "payerid"
+]);
 
 export function middleware(request: NextRequest) {
-  const canonical = canonicalSiteUrl();
-  if (!canonical) return NextResponse.next();
-
   const host = request.headers.get("host")?.split(":")[0]?.toLowerCase();
-  if (!host) return NextResponse.next();
-
-  if (!shouldRedirectToCanonical(host, canonical)) {
+  if (!host || host === CANONICAL_HOST || (request.method !== "GET" && request.method !== "HEAD")) {
     return NextResponse.next();
   }
 
-  const destination = new URL(
-    `${request.nextUrl.pathname}${request.nextUrl.search}`,
-    canonical
-  );
+  const additionalHosts = (process.env.LEGACY_SITE_HOSTS ?? "").split(",").map(value => value.trim().toLowerCase());
+  const localOrPreview = host === "localhost" || host.startsWith("127.") ||
+    host.endsWith(".localhost") || host.endsWith(".workers.dev") || host.endsWith(".pages.dev");
+  if (localOrPreview || (!isStorefrontDomain(host) && !additionalHosts.includes(host))) {
+    return NextResponse.next();
+  }
+
+  // Keep session-bound flows, callbacks, static assets and unknown routes on their original host.
+  const url = request.nextUrl;
+  const path = url.pathname.replace(/\/$/, "") || "/";
+  if ((!publicPages.has(path) && !/^\/shop\/[^/]+$/.test(path)) || request.headers.has("authorization")) {
+    return NextResponse.next();
+  }
+  for (const key of url.searchParams.keys()) {
+    if (callbackParameters.has(key.toLowerCase())) return NextResponse.next();
+  }
+
+  const destination = new URL(CANONICAL_SITE_URL);
+  destination.pathname = url.pathname;
+  destination.search = url.search;
   return NextResponse.redirect(destination, 301);
 }
 

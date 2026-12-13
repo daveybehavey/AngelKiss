@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 import { normalizeStorefrontImageCdnBaseUrl } from "./lib/storefront/image-cdn-env";
 
+// Some Workers PR builds run without the dashboard's Preview Base variables.
+// Only isolated Codex builds may compile with a deliberately unreachable auth endpoint.
+// Never substitute a missing half of a configured pair or apply defaults on main.
+if (
+  process.env.WORKERS_CI === "1" &&
+  process.env.WORKERS_CI_BRANCH?.startsWith("codex/") &&
+  !process.env.NEXT_PUBLIC_SUPABASE_URL &&
+  !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://preview.invalid";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "ci-placeholder-anon-key";
+}
+
 function supabaseStorageRemotePatterns(): NonNullable<
   NonNullable<NextConfig["images"]>["remotePatterns"]
 > {

@@ -29,5 +29,10 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      # Match Cloudflare Previews Base. Admin prerender needs both public values.
+      # The reserved .invalid host keeps test builds isolated from live data.
       - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://preview.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
         run: npm run build

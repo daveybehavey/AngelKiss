@@ -114,6 +114,18 @@ Without the corresponding `user_profiles` row with role `admin`, authenticated u
 
 ## Deployment
 
+### Preview builds
+
+The admin routes create the browser client during prerender. Supply both public
+Supabase variables to the build process. For isolated Cloudflare preview builds,
+use the same non-routable URL and dummy key as GitHub CI. The preview build
+command can pass these directly to OpenNext when the build log shows no
+variables. Keep these fixtures scoped to previews and CI. They test packaging
+only. Verify admin authentication and data access separately against an
+authorized environment before release.
+
+### Production
+
 The application is configured for Cloudflare Workers through OpenNext. Production deploys use the repository's validation and deployment tooling rather than treating deployment itself as the test step.
 
 ```bash
